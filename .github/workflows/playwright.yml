@@ -1,4 +1,3 @@
-
 name: Playwright Tests
 
 on:
@@ -31,7 +30,11 @@ jobs:
       - name: Install Chromium and system dependencies
         run: npx playwright install --with-deps chromium
 
+      # ADDED ENV VARIABLES HERE
       - name: Run Playwright tests and generate HTML report
+        env:
+          TOOLSHOP_URL: https://practicesoftwaretesting.com
+          TOOLSHOP_API_URL: https://api.practicesoftwaretesting.com
         run: npx playwright test --reporter=list,html
 
       - name: Upload Playwright HTML report
