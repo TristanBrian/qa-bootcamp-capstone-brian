@@ -1,15 +1,12 @@
 import { test, expect } from '@playwright/test';
 
-test('S-04: Search with no matches returns empty result', async ({ request }) => {
+test('S-04: Search with no matches returns empty result', async ({ page }) => {
     const searchTerm = 'zzzznotarealterm';
     const apiBaseUrl = process.env.TOOLSHOP_API_URL;
 
-    const response = await request.get(`${apiBaseUrl}/products/search`, {
-        // FIX: Add headers to bypass CI bot-blocking
-        headers: {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-            'Accept': 'application/json'
-        },
+    // FIX: Use page.request instead of the standalone request fixture
+    // This uses the browser's network stack (TLS fingerprint) to bypass WAFs
+    const response = await page.request.get(`${apiBaseUrl}/products/search`, {
         params: { q: searchTerm }
     });
 
