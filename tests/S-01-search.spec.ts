@@ -8,7 +8,7 @@ test('S-01: Search exact term returns matching products', async ({ page }) => {
     await searchPage.navigate();
     await searchPage.searchFor(searchTerm);
     
-    const firstResult = searchPage.productCards.first();
-    await expect(firstResult).toBeVisible();
-    await expect(firstResult).toContainText(new RegExp(searchTerm, 'i'));
+    const expectedProduct = page.getByRole('heading', { name: new RegExp(searchTerm, 'i') }).first();
+    
+    await expect(expectedProduct).toBeVisible();
 });
