@@ -2,7 +2,7 @@
 
 **Author:** Brian Kioko
 **Draft date:** 09/12/2026
-**Status:** Draft — for 14:00 workshop
+**Status:** Updated with Product Owner Answers
 **Environment under test:** https://api.practicesoftwaretesting.com (API) & Practice Software Testing Web App (UI)
 **Framework:** Rest Assured + JUnit 5 / Playwright
 
@@ -43,15 +43,18 @@ Features and behaviours covered in this plan, ranked by risk:
 
 | ID | Area | Provisional assumption | Status | Question / action |
 |---|---|---|---|---|
-| A01 | Search matching | Search supports partial-word matching. | Pending confirmation | Does the search support partial words? |
+| A01 | Search matching | Search supports partial-word matching. | Confirmed by PO | Answered: matches anywhere in the name. |
 | A02 | Search fields | Search matches product names only. | Pending confirmation | Does search include descriptions or other fields? |
-| A03 | Search failure | An API failure must be distinguishable from a successful search with no results. | To verify | What error message is expected? |
-| A04 | Price boundaries | Minimum and maximum price values are inclusive. | Pending confirmation | Should products exactly at either boundary be included? |
+| A03 | Search failure | An API failure must be distinguishable from a successful search with no results. | Confirmed by PO | Answered: Must show a clear message, never a blank page. |
+| A04 | Price boundaries | Minimum and maximum price values are inclusive. | Confirmed by PO | Answered: Both ends are included. |
 | A05 | Multiple categories | Selecting multiple categories combines them using OR logic. | Pending confirmation | Should a product match either selected category or all? |
-| A06 | Combined filters | Category and price filters combine using AND logic. | Pending confirmation | Should every result satisfy both filter conditions? |
+| A06 | Combined filters | Category and price filters combine using AND logic. | Confirmed by PO | Answered: All apply together. |
 | A07 | Invalid price inputs | Blank bounds mean no limit; minimum greater than maximum triggers validation. | Pending confirmation | What should happen with blank, negative, and reversed values? |
-| A08 | Sorting | Sorting applies to the complete result set, not independently to each page. | Pending confirmation | Is sorting global across pagination? |
+| A08 | Sorting | Sorting applies to the complete result set, not independently to each page. | Confirmed by PO | Answered: Sort applies to all results. |
 | A12 | Product cards | Product cards display name, price, image, and category. | Pending confirmation | Are all four fields required? |
+| A13 | Search edge cases | Special characters are treated as plain text and must never break the page. | Confirmed by PO | Answered: Special characters are treated as plain text. |
+| A14 | Sorting ties | Products with identical sort values retain a stable secondary order. | Assumption | PO stated "Not decided". Use judgement. |
+| A15 | Max search length | No maximum character limit for search input. | Assumption | PO stated "Not decided". |
 
 ---
 
@@ -80,22 +83,23 @@ Scenarios are ordered by the highest-priority risks (R1 downwards).
 | ID | Risk | Scenario | Steps | Expected result | Source of expected result | UI/API | Automate? |
 |---|---|---|---|---|---|---|---|
 | S-01 | R1 | Search exact term | Enter known product name ("hammer"). Submit. | Results contain the exact product. | API docs | API + UI | Y |
-| S-02 | R1 | Search partial term | Enter partial word ("ham"). Submit. | Results contain matching partial terms. | Assumption A01 | API + UI | Y |
-| S-03 | R1 | Search case variation | Enter uppercase ("HAMMER"). Submit. | Results match lowercase equivalent. | Assumption A01 | API + UI | Y |
-| S-04 | R1 | Search no matches (Neg) | Enter gibberish ("zzzz"). Submit. | 200 with empty result; UI shows "No results". | API docs | API + UI | Y |
-| S-05 | R2 | Combined valid filters | Apply category + overlapping price range. | Every result satisfies BOTH criteria. | Assumption A06 | API + UI | Y |
-| S-06 | R2 | Combined no-match (Neg) | Apply category + non-overlapping price range. | Empty result set. | Assumption A06 | API + UI | Y |
-| S-07 | R3 | API error vs empty (Neg) | Force 500 error. Compare to S-04. | UI shows distinct error message, NOT "No results". | Assumption A03 | UI | Y |
+| S-02 | R1 | Search partial term | Enter partial word ("ham"). Submit. | Results contain matching partial terms. | PO Answers | API + UI | Y |
+| S-03 | R1 | Search case variation | Enter uppercase ("HAMMER"). Submit. | Results match lowercase equivalent. | PO Answers | API + UI | Y |
+| S-04 | R1 | Search no matches (Neg) | Enter gibberish ("zzzz"). Submit. | 200 with empty result; UI shows clear message. | API docs / PO Answers | API + UI | Y |
+| S-05 | R2 | Combined valid filters | Apply category + overlapping price range. | Every result satisfies BOTH criteria. | PO Answers | API + UI | Y |
+| S-06 | R2 | Combined no-match (Neg) | Apply category + non-overlapping price range. | Empty result set. | PO Answers | API + UI | Y |
+| S-07 | R3 | API error vs empty (Neg) | Force 500 error. Compare to S-04. | UI shows distinct error message, NOT "No results". | PO Answers | UI | Y |
 | S-08 | R4 | Filter pagination retention | Apply filter. Go to page 2. | Filter remains active on page 2. | Brief | UI | Y |
 | S-09 | R4 | Filter back-button retention | Apply filter. Navigate to product. Hit Back. | Filter remains applied. | Brief | UI | Y |
-| S-10 | R5 | Global sorting | Sort by price (low-high). Check page 1 and 2. | Page 2 items are >= page 1 items. | Assumption A08 | API + UI | Y |
-| S-11 | R6 | Exact min boundary | Set min price to lowest item's price. | Lowest item included. | Assumption A04 | API + UI | Y |
-| S-12 | R6 | Exact max boundary | Set max price to highest item's price. | Highest item included. | Assumption A04 | API + UI | Y |
-| S-13 | R6 | Outside bounds (Bound) | Set min > highest item; max < lowest item. | Empty result set. | Assumption A04 | API + UI | Y |
+| S-10 | R5 | Global sorting | Sort by price (low-high). Check page 1 and 2. | Page 2 items are >= page 1 items. | PO Answers | API + UI | Y |
+| S-11 | R6 | Exact min boundary | Set min price to lowest item's price. | Lowest item included. | PO Answers | API + UI | Y |
+| S-12 | R6 | Exact max boundary | Set max price to highest item's price. | Highest item included. | PO Answers | API + UI | Y |
+| S-13 | R6 | Outside bounds (Bound) | Set min > highest item; max < lowest item. | Empty result set. | PO Answers | API + UI | Y |
 | S-14 | R7 | Invalid range (Neg) | Enter min price > max price. Submit. | Validation error displayed; 422/400 API. | Assumption A07 | API + UI | Y |
 | S-15 | R7 | Negative price (Neg) | Enter negative number for price. | Validation error displayed; 422/400 API. | Assumption A07 | API + UI | Y |
 | S-16 | R8 | Multiple categories logic | Select two categories. | Results include A OR B (no unrelated items). | Assumption A05 | API + UI | Y |
 | S-17 | R11 | Card completeness | Load search results page. | Cards show name, price, image, category. | Assumption A12 | UI | Y |
+| S-18 | R1 | Search special characters (Neg) | Enter special characters (e.g., `%`, `'`). Submit. | Page does not crash; treated as plain text. | PO Answers | API + UI | Y |
 
 ---
 
@@ -109,7 +113,7 @@ Scenarios are ordered by the highest-priority risks (R1 downwards).
 ### Test Data
 | Data | Value / approach |
 |---|---|
-| Search terms | Exact ("hammer"), partial ("ham"), uppercase ("HAMMER"), no-match ("zzzznotarealterm"). |
+| Search terms | Exact ("hammer"), partial ("ham"), uppercase ("HAMMER"), no-match ("zzzznotarealterm"), special characters (`%`, `'`), blank/empty (shows full catalogue). |
 | Categories | Two distinct categories (e.g., "Hand Tools" and "Power Tools"). |
 | Price bounds | Dynamically fetched lowest/highest prices from catalogue, plus invalid inputs (`-10`, `min > max`, `abc`). |
 | Data Management | No write operations. All tests rely on static seed data currently hosted. |
