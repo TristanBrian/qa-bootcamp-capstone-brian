@@ -64,6 +64,16 @@ View the HTML report:
 npx playwright show-report
 ```
 
+### Expected Test Run Output
+
+A successful local run produces output similar to the following:
+
+![Expected test run output](docs/Expected_Run.png)
+
+The screenshot below shows a clean run from a fresh clone:
+
+![Fresh clone run](docs/Fresh_Clone_Run.png)
+
 ## Architecture and Design Decisions
 
 The project follows established automation engineering practices to improve maintainability, readability, and test reliability.
@@ -102,6 +112,8 @@ The project follows established automation engineering practices to improve main
 ### Manual Testing
 
 - **S-08:** Verified whether applied filter states persist when navigating to the second page of search results.
+
+![S-08 manual test pass](docs/manual-pass.png)
 
 ## Test Scope and Exclusions
 
@@ -149,7 +161,7 @@ between=10,50
 
 **Test Management:** Playwright's `test.fail()` annotation is used conditionally through `test.fail(!process.env.CI)` to document the known failure during local execution. The defect is tracked separately so that the test can be updated when the underlying issue is resolved.
 
-See `docs/defects.md` for detailed reproduction steps and supporting evidence.
+See [docs/defects.md](docs/defects.md) for detailed reproduction steps and supporting evidence.
 
 ## CI/CD and Network Resilience
 
