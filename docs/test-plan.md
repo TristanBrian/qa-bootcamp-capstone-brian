@@ -86,15 +86,15 @@ Scenarios are ordered by the highest-priority risks (R1 downwards).
 | S-02 | R1 | Search partial term | Enter partial word ("ham"). Submit. | Results contain matching partial terms. | PO Answers | API + UI | Automated | **PASS** (Playwright) |
 | S-03 | R1 | Search case variation | Enter uppercase ("HAMMER"). Submit. | Results match lowercase equivalent. | PO Answers | API + UI | Automated | **PASS** (Playwright) |
 | S-04 | R1 | Search no matches (Neg) | Enter gibberish ("zzzz"). Submit. | 200 with empty result; UI shows clear message. | API docs / PO Answers | API + UI | Automated | **PASS** (Playwright) |
-| S-05 | R2 | Combined valid filters | Apply category + overlapping price range. | Every result satisfies BOTH criteria. | PO Answers | API + UI | Automated | **FAIL (DEF-01)**. Handled via `test.fail()` |
+| S-05 | R2 | Combined valid filters | Apply category + overlapping price range. | Every result satisfies BOTH criteria. | PO Answers | API + UI | Automated | **FAIL (DEF-01)**. Handled via `test.fail()` [See filter-bug.png](filter-bug.png) |
 | S-06 | R2 | Combined no-match (Neg) | Apply category + non-overlapping price range. | Empty result set. | PO Answers | API + UI | Automated | **PASS** (Playwright) |
 | S-07 | R3 | API error vs empty (Neg) | Force 500 error. Compare to S-04. | UI shows distinct error message, NOT "No results". | PO Answers | UI | Deferred | N/A (High flakiness risk in CI) |
-| S-08 | R4 | Filter pagination retention | Apply filter. Go to page 2. | Filter remains active on page 2. | Brief | UI | **Manual** | **PASS.** Applied "Hand Tools", went to page 2, filter remained active. Evidence: `S-08-manual-pass.png` |
+| S-08 | R4 | Filter pagination retention | Apply filter. Go to page 2. | Filter remains active on page 2. | Brief | UI | **Manual** | **PASS.** Applied "Hand Tools", went to page 2, filter remained active. [See manual-pass.png](manual-pass.png) |
 | S-09 | R4 | Filter back-button retention | Apply filter. Navigate to product. Hit Back. | Filter remains applied. | Brief | UI | Deferred | N/A (High flakiness risk in CI) |
 | S-10 | R5 | Global sorting | Sort by price (low-high). Check page 1 and 2. | Page 2 items are >= page 1 items. | PO Answers | API + UI | Deferred | N/A (Blocked by DEF-01) |
 | S-11 | R6 | Exact min boundary | Set min price to lowest item's price. | Lowest item included. | PO Answers | API + UI | Automated | **PASS** (Playwright) |
 | S-12 | R6 | Exact max boundary | Set max price to highest item's price. | Highest item included. | PO Answers | API + UI | Automated | **PASS** (Playwright) |
-| S-13 | R6 | Outside bounds (Bound) | Set min > highest item; max < lowest item. | Empty result set. | PO Answers | API + UI | Automated | **FAIL (DEF-01)**. Handled via `test.fail()` |
+| S-13 | R6 | Outside bounds (Bound) | Set min > highest item; max < lowest item. | Empty result set. | PO Answers | API + UI | Automated | **FAIL (DEF-01)**. Handled via `test.fail()` [See filter-bug.png](filter-bug.png) |
 | S-14 | R7 | Invalid range (Neg) | Enter min price > max price. Submit. | Validation error displayed; 422/400 API. | Assumption A07 | API + UI | Automated | **PASS** (Playwright) |
 | S-15 | R7 | Negative price (Neg) | Enter negative number for price. | Validation error displayed; 422/400 API. | Assumption A07 | API + UI | Automated | **PASS** (Playwright) |
 | S-16 | R8 | Multiple categories logic | Select two categories. | Results include A OR B (no unrelated items). | Assumption A05 | API + UI | Deferred | N/A (Blocked pending PO requirement) |
