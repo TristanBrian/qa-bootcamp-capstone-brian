@@ -159,6 +159,8 @@ between=10,50
 
 **Impact:** Price-filtering scenarios S-05 and S-13 are affected.
 
+![Filter bug — API returning out-of-bounds price](docs/filter-bug.png)
+
 **Test Management:** Playwright's `test.fail()` annotation is used conditionally through `test.fail(!process.env.CI)` to document the known failure during local execution. The defect is tracked separately so that the test can be updated when the underlying issue is resolved.
 
 See [docs/defects.md](docs/defects.md) for detailed reproduction steps and supporting evidence.
